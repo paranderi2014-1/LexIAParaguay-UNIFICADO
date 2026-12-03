@@ -1,16 +1,44 @@
 package com.example.lexiapy.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.lexiapy.ui.components.LexiaCorporateCard
+import com.example.lexiapy.ui.components.LexiaGoldButton
+import com.example.lexiapy.ui.components.LexiaPhotoSlot
+import com.example.lexiapy.ui.components.LexiaSectionBanner
+import com.example.lexiapy.ui.theme.GoldInk
+import com.example.lexiapy.ui.theme.GoldLight
+import com.example.lexiapy.ui.theme.GoldPrimary
+import com.example.lexiapy.ui.theme.LocalLexiaColors
 
 @Composable
 fun VigilanciaScreen() {
@@ -24,67 +52,130 @@ fun VigilanciaScreen() {
             )
         )
     }
+    val lexiaColors = LocalLexiaColors.current
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(lexiaColors.background),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Vigilancia de Expedientes CSJ", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Monitoreo automatizado con Acordada CSJ N° 1798/25 y cifrado AES-256.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.VIGILANCIA_CSJ,
+                eyebrow = "Acordada CSJ N° 1798/25 · Cifrado AES-256",
+                title = "Vigilancia de Expedientes CSJ",
+                subtitle = "Monitoreo automatizado del Poder Judicial con alertas de providencias."
+            )
         }
         item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Vincular Nuevo Expediente", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    OutlinedTextField(
-                        value = nroExpediente,
-                        onValueChange = { nroExpediente = it },
-                        label = { Text("N° de Expediente / Año") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = carátula,
-                        onValueChange = { carátula = it },
-                        label = { Text("Carátula de los Autos") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Button(
-                        onClick = {
-                            if (nroExpediente.isNotBlank() && carátula.isNotBlank()) {
-                                expedientesList = expedientesList + Triple(nroExpediente, carátula, "Vinculado recientemente - Sin providencias nuevas")
-                                nroExpediente = ""
-                                carátula = ""
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Monitorear Expediente")
+            LexiaCorporateCard {
+                Text(
+                    "Vincular Nuevo Expediente",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = lexiaColors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = nroExpediente,
+                    onValueChange = { nroExpediente = it },
+                    label = { Text("N° de Expediente / Año") },
+                    shape = RoundedCornerShape(11.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = GoldPrimary,
+                        unfocusedBorderColor = lexiaColors.cardBorder,
+                        focusedLabelColor = if (lexiaColors.isDark) GoldLight else lexiaColors.goldDeep,
+                        unfocusedLabelColor = lexiaColors.textMuted,
+                        focusedTextColor = lexiaColors.textPrimary,
+                        unfocusedTextColor = lexiaColors.textPrimary
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = carátula,
+                    onValueChange = { carátula = it },
+                    label = { Text("Carátula de los Autos") },
+                    shape = RoundedCornerShape(11.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = GoldPrimary,
+                        unfocusedBorderColor = lexiaColors.cardBorder,
+                        focusedLabelColor = if (lexiaColors.isDark) GoldLight else lexiaColors.goldDeep,
+                        unfocusedLabelColor = lexiaColors.textMuted,
+                        focusedTextColor = lexiaColors.textPrimary,
+                        unfocusedTextColor = lexiaColors.textPrimary
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                LexiaGoldButton(
+                    text = "Monitorear Expediente",
+                    onClick = {
+                        if (nroExpediente.isNotBlank() && carátula.isNotBlank()) {
+                            expedientesList = expedientesList + Triple(
+                                nroExpediente,
+                                carátula,
+                                "Vinculado recientemente - Sin providencias nuevas"
+                            )
+                            nroExpediente = ""
+                            carátula = ""
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = null,
+                            tint = GoldInk,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
-                }
+                )
             }
         }
         item {
-            Text("Expedientes Monitoreados", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "Expedientes Monitoreados",
+                style = MaterialTheme.typography.headlineSmall,
+                color = lexiaColors.textPrimary
+            )
         }
         items(expedientesList) { exp ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Badge { Text("Exp. ${exp.first}") }
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            LexiaCorporateCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Badge(
+                        containerColor = lexiaColors.iconTileBg,
+                        contentColor = lexiaColors.iconTileTint
+                    ) {
+                        Text(
+                            text = "Exp. ${exp.first}",
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
                     }
-                    Text(exp.second, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(exp.third, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = lexiaColors.iconTileTint
+                    )
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    exp.second,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = lexiaColors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    exp.third,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = lexiaColors.textMuted
+                )
             }
         }
     }

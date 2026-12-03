@@ -1,40 +1,105 @@
 package com.example.lexiapy.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.lexiapy.data.LexiaCalc
+import com.example.lexiapy.ui.components.LexiaCorporateCard
+import com.example.lexiapy.ui.components.LexiaEyebrow
+import com.example.lexiapy.ui.components.LexiaPhotoSlot
+import com.example.lexiapy.ui.components.LexiaSectionBanner
+import com.example.lexiapy.ui.theme.DarkCreamText
+import com.example.lexiapy.ui.theme.GoldInk
+import com.example.lexiapy.ui.theme.GoldLight
+import com.example.lexiapy.ui.theme.GoldPrimary
+import com.example.lexiapy.ui.theme.LocalLexiaColors
+import com.example.lexiapy.ui.theme.Navy900
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalculadorasScreen() {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Honorarios", "Laboral", "Intereses", "Multas", "Predicción", "Anonimizador")
+    val lexiaColors = LocalLexiaColors.current
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(lexiaColors.background)
     ) {
-        ScrollableTabRow(
-            selectedTabIndex = selectedTab,
-            edgePadding = 16.dp
+        Surface(
+            color = lexiaColors.paperCard,
+            border = BorderStroke(1.dp, lexiaColors.cardBorder)
         ) {
-            tabs.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    text = { Text(title) },
-                    modifier = Modifier.testTag("tab_$index")
-                )
+            ScrollableTabRow(
+                selectedTabIndex = selectedTab,
+                edgePadding = 16.dp,
+                containerColor = Color.Transparent,
+                contentColor = lexiaColors.textPrimary,
+                indicator = { tabPositions ->
+                    if (selectedTab < tabPositions.size) {
+                        TabRowDefaults.SecondaryIndicator(
+                            modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
+                            color = GoldPrimary
+                        )
+                    }
+                }
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = {
+                            Text(
+                                text = title,
+                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selectedTab == index) {
+                                    if (lexiaColors.isDark) GoldLight else Navy900
+                                } else lexiaColors.textMuted
+                            )
+                        },
+                        modifier = Modifier.testTag("tab_$index")
+                    )
+                }
             }
         }
 
@@ -50,6 +115,30 @@ fun CalculadorasScreen() {
 }
 
 @Composable
+private fun lexiaFieldColors() = LocalLexiaColors.current.let { c ->
+    OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = GoldPrimary,
+        unfocusedBorderColor = c.cardBorder,
+        focusedLabelColor = if (c.isDark) GoldLight else c.goldDeep,
+        unfocusedLabelColor = c.textMuted,
+        focusedTextColor = c.textPrimary,
+        unfocusedTextColor = c.textPrimary,
+        focusedContainerColor = c.paperCard,
+        unfocusedContainerColor = c.paperCard
+    )
+}
+
+@Composable
+private fun lexiaChipColors() = LocalLexiaColors.current.let { c ->
+    FilterChipDefaults.filterChipColors(
+        containerColor = c.paperCard,
+        labelColor = c.textMuted,
+        selectedContainerColor = GoldPrimary,
+        selectedLabelColor = GoldInk
+    )
+}
+
+@Composable
 fun HonorariosCalculatorTab() {
     var montoStr by remember { mutableStateOf("100000000") }
     var instancia by remember { mutableStateOf("1a") }
@@ -59,6 +148,7 @@ fun HonorariosCalculatorTab() {
     val resultado = remember(monto, instancia, modalidad) {
         LexiaCalc.calcularHonorarios(monto, instancia, modalidad)
     }
+    val lexiaColors = LocalLexiaColors.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -66,44 +156,94 @@ fun HonorariosCalculatorTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Calculadora de Honorarios (Ley 1376/88)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Arancel de Abogados y Procuradores", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item {
-            OutlinedTextField(
-                value = montoStr,
-                onValueChange = { montoStr = it },
-                label = { Text("Monto del Juicio (Guaraníes)") },
-                modifier = Modifier.fillMaxWidth().testTag("input_monto_juicio")
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.DESPACHO,
+                eyebrow = "Ley N° 1376/88 · Mod. Ley N° 4590/12",
+                title = "Calculadora de Honorarios",
+                subtitle = "Arancel de Abogados y Procuradores de la República del Paraguay."
             )
         }
         item {
-            Text("Instancia procesal", style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = instancia == "1a", onClick = { instancia = "1a" }, label = { Text("1ª Instancia") })
-                FilterChip(selected = instancia == "2a", onClick = { instancia = "2a" }, label = { Text("2ª / 3ª Instancia") })
+            LexiaCorporateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    OutlinedTextField(
+                        value = montoStr,
+                        onValueChange = { montoStr = it },
+                        label = { Text("Monto del Juicio (Guaraníes)") },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = lexiaFieldColors(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("input_monto_juicio")
+                    )
+
+                    Text(
+                        "Instancia procesal",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = lexiaColors.textPrimary
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = instancia == "1a",
+                            onClick = { instancia = "1a" },
+                            label = { Text("1ª Instancia") },
+                            colors = lexiaChipColors()
+                        )
+                        FilterChip(
+                            selected = instancia == "2a",
+                            onClick = { instancia = "2a" },
+                            label = { Text("2ª / 3ª Instancia") },
+                            colors = lexiaChipColors()
+                        )
+                    }
+
+                    Text(
+                        "Modalidad de cálculo",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = lexiaColors.textPrimary
+                    )
+                    Column {
+                        RadioButtonRow("Porcentaje (Art. 32)", modalidad == "porcentaje") { modalidad = "porcentaje" }
+                        RadioButtonRow("Jornales (Arts. 44+)", modalidad == "jornales") { modalidad = "jornales" }
+                        RadioButtonRow("Mixta", modalidad == "mixta") { modalidad = "mixta" }
+                    }
+                }
             }
         }
         item {
-            Text("Modalidad de cálculo", style = MaterialTheme.typography.labelLarge)
-            Column {
-                RadioButtonRow("Porcentaje (Art. 32)", modalidad == "porcentaje") { modalidad = "porcentaje" }
-                RadioButtonRow("Jornales (Arts. 44+)", modalidad == "jornales") { modalidad = "jornales" }
-                RadioButtonRow("Mixta", modalidad == "mixta") { modalidad = "mixta" }
-            }
-        }
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Resultado Estimado", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Honorario Mínimo: ${LexiaCalc.formatGs(resultado.min)}")
-                    Text("Honorario Máximo: ${LexiaCalc.formatGs(resultado.max)}")
-                    HorizontalDivider()
-                    Text("Fundamento Legal: ${resultado.fundamento}", style = MaterialTheme.typography.bodySmall)
-                    Text("Jornal mínimo CSJ/MTESS: ${LexiaCalc.formatGs(LexiaCalc.JORNAL_MINIMO)}", style = MaterialTheme.typography.bodySmall)
+            LexiaCorporateCard(highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "RESUMEN ARANCELARIO",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = GoldLight
+                    )
+                    Text(
+                        "Resultado Estimado",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = DarkCreamText
+                    )
+                    Text(
+                        "Honorario Mínimo: ${LexiaCalc.formatGs(resultado.min)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = GoldLight
+                    )
+                    Text(
+                        "Honorario Máximo: ${LexiaCalc.formatGs(resultado.max)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = DarkCreamText
+                    )
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.16f))
+                    Text(
+                        "Fundamento Legal: ${resultado.fundamento}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFD4CCBA)
+                    )
+                    Text(
+                        "Jornal mínimo CSJ/MTESS: ${LexiaCalc.formatGs(LexiaCalc.JORNAL_MINIMO)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFD4CCBA)
+                    )
                 }
             }
         }
@@ -112,13 +252,26 @@ fun HonorariosCalculatorTab() {
 
 @Composable
 fun RadioButtonRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    val lexiaColors = LocalLexiaColors.current
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = selected, onClick = onClick)
+        RadioButton(
+            selected = selected,
+            onClick = onClick,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = GoldPrimary,
+                unselectedColor = lexiaColors.textMuted
+            )
+        )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text)
+        Text(text, color = lexiaColors.textPrimary, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -137,31 +290,49 @@ fun LaboralCalculatorTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Liquidación Laboral Estimada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Artículos 84, 218 y 219 — Código del Trabajo (Ley 213/93)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item {
-            OutlinedTextField(
-                value = salarioStr,
-                onValueChange = { salarioStr = it },
-                label = { Text("Salario Mensual (Gs.)") },
-                modifier = Modifier.fillMaxWidth()
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.BIBLIOTECA,
+                eyebrow = "Código del Trabajo · Ley N° 213/93",
+                title = "Liquidación Laboral Estimada",
+                subtitle = "Artículos 84, 218 y 219 — Indemnización, aguinaldo proporcional y vacaciones."
             )
         }
         item {
-            OutlinedTextField(
-                value = aniosStr,
-                onValueChange = { aniosStr = it },
-                label = { Text("Antigüedad (Años)") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            LexiaCorporateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = salarioStr,
+                        onValueChange = { salarioStr = it },
+                        label = { Text("Salario Mensual (Gs.)") },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = lexiaFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = aniosStr,
+                        onValueChange = { aniosStr = it },
+                        label = { Text("Antigüedad (Años)") },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = lexiaFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
         item {
-            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Estimación de Liquidación", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Monto Total Estimado: ${LexiaCalc.formatGs(total)}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("Incluye indemnización por despido injustificado, aguinaldo proporcional y vacaciones.", style = MaterialTheme.typography.bodySmall)
+            LexiaCorporateCard(highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("ESTIMACIÓN DE LIQUIDACIÓN", style = MaterialTheme.typography.labelSmall, color = GoldLight)
+                    Text(
+                        "Monto Total Estimado: ${LexiaCalc.formatGs(total)}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = DarkCreamText
+                    )
+                    Text(
+                        "Incluye indemnización por despido injustificado, aguinaldo proporcional y vacaciones.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFD4CCBA)
+                    )
                 }
             }
         }
@@ -186,18 +357,58 @@ fun InteresesCalculatorTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Intereses Juicio Ejecutivo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Cálculo simple de intereses moratorios sobre obligaciones dinerarias.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.EMPRESAS_DISTRITO,
+                eyebrow = "Obligaciones Dinerarias",
+                title = "Intereses Juicio Ejecutivo",
+                subtitle = "Cálculo simple de intereses moratorios sobre capital exigible."
+            )
         }
-        item { OutlinedTextField(value = capitalStr, onValueChange = { capitalStr = it }, label = { Text("Capital (Gs.)") }, modifier = Modifier.fillMaxWidth()) }
-        item { OutlinedTextField(value = tasaStr, onValueChange = { tasaStr = it }, label = { Text("Tasa Mensual (%)") }, modifier = Modifier.fillMaxWidth()) }
-        item { OutlinedTextField(value = diasStr, onValueChange = { diasStr = it }, label = { Text("Días de mora") }, modifier = Modifier.fillMaxWidth()) }
         item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Desglose de Deuda", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Intereses Calculados: ${LexiaCalc.formatGs(res.intereses)}")
-                    Text("Total General (Capital + Intereses): ${LexiaCalc.formatGs(res.total)}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            LexiaCorporateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = capitalStr,
+                        onValueChange = { capitalStr = it },
+                        label = { Text("Capital (Gs.)") },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = lexiaFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = tasaStr,
+                        onValueChange = { tasaStr = it },
+                        label = { Text("Tasa Mensual (%)") },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = lexiaFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = diasStr,
+                        onValueChange = { diasStr = it },
+                        label = { Text("Días de mora") },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = lexiaFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+        item {
+            LexiaCorporateCard(highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("DESGLOSE DE DEUDA", style = MaterialTheme.typography.labelSmall, color = GoldLight)
+                    Text(
+                        "Intereses Calculados: ${LexiaCalc.formatGs(res.intereses)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = DarkCreamText
+                    )
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.16f))
+                    Text(
+                        "Total General (Capital + Intereses): ${LexiaCalc.formatGs(res.total)}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = GoldLight
+                    )
                 }
             }
         }
@@ -210,6 +421,7 @@ fun MultasCalculatorTab() {
     var tamano by remember { mutableStateOf("Mediana") }
 
     val multa = remember(gravedad, tamano) { LexiaCalc.calcularMulta(gravedad, tamano) }
+    val lexiaColors = LocalLexiaColors.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -217,31 +429,55 @@ fun MultasCalculatorTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Multas MTESS (Decreto N° 1989/24)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Infracciones laborales y cálculo en jornales mínimos.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.SALA_JUNTAS,
+                eyebrow = "Decreto N° 1989/24",
+                title = "Multas MTESS",
+                subtitle = "Infracciones laborales y cálculo en jornales mínimos vigentes."
+            )
         }
         item {
-            Text("Gravedad de la Infracción")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Leve", "Media", "Grave").forEach { g ->
-                    FilterChip(selected = gravedad == g, onClick = { gravedad = g }, label = { Text(g) })
+            LexiaCorporateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Gravedad de la Infracción", style = MaterialTheme.typography.labelLarge, color = lexiaColors.textPrimary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Leve", "Media", "Grave").forEach { g ->
+                            FilterChip(
+                                selected = gravedad == g,
+                                onClick = { gravedad = g },
+                                label = { Text(g) },
+                                colors = lexiaChipColors()
+                            )
+                        }
+                    }
+                    Text("Tamaño de la Empresa", style = MaterialTheme.typography.labelLarge, color = lexiaColors.textPrimary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Pequeña", "Mediana", "Grande").forEach { t ->
+                            FilterChip(
+                                selected = tamano == t,
+                                onClick = { tamano = t },
+                                label = { Text(t) },
+                                colors = lexiaChipColors()
+                            )
+                        }
+                    }
                 }
             }
         }
         item {
-            Text("Tamaño de la Empresa")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Pequeña", "Mediana", "Grande").forEach { t ->
-                    FilterChip(selected = tamano == t, onClick = { tamano = t }, label = { Text(t) })
-                }
-            }
-        }
-        item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Sanción Estimada", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Jornales Mínimos: ${multa.jornales} jornales")
-                    Text("Monto Estimado: ${LexiaCalc.formatGs(multa.monto)}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+            LexiaCorporateCard(highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("SANCIÓN ESTIMADA", style = MaterialTheme.typography.labelSmall, color = GoldLight)
+                    Text(
+                        "Jornales Mínimos: ${multa.jornales} jornales",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = DarkCreamText
+                    )
+                    Text(
+                        "Monto Estimado: ${LexiaCalc.formatGs(multa.monto)}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = GoldLight
+                    )
                 }
             }
         }
@@ -255,6 +491,7 @@ fun PrediccionCalculatorTab() {
     var precedente by remember { mutableStateOf(65.0) }
 
     val pred = remember(fuerza, prueba, precedente) { LexiaCalc.calcularPrediccion(fuerza, prueba, precedente) }
+    val lexiaColors = LocalLexiaColors.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -262,28 +499,56 @@ fun PrediccionCalculatorTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Simulador de Predicción de Sentencia", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Ponderación basada en solidez legal, prueba y antecedentes jurisprudenciales.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.JURISPRUDENCIA,
+                eyebrow = "Análisis estratégico",
+                title = "Simulador de Predicción de Sentencia",
+                subtitle = "Ponderación basada en solidez legal, prueba y antecedentes jurisprudenciales."
+            )
         }
         item {
-            Text("Solidez Legal: ${fuerza.toInt()}%")
-            Slider(value = fuerza.toFloat(), onValueChange = { fuerza = it.toDouble() }, valueRange = 0f..100f)
+            LexiaCorporateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Solidez Legal: ${fuerza.toInt()}%", style = MaterialTheme.typography.labelLarge, color = lexiaColors.textPrimary)
+                    Slider(
+                        value = fuerza.toFloat(),
+                        onValueChange = { fuerza = it.toDouble() },
+                        valueRange = 0f..100f,
+                        colors = SliderDefaults.colors(thumbColor = GoldPrimary, activeTrackColor = GoldPrimary)
+                    )
+                    Text("Prueba Documental: ${prueba.toInt()}%", style = MaterialTheme.typography.labelLarge, color = lexiaColors.textPrimary)
+                    Slider(
+                        value = prueba.toFloat(),
+                        onValueChange = { prueba = it.toDouble() },
+                        valueRange = 0f..100f,
+                        colors = SliderDefaults.colors(thumbColor = GoldPrimary, activeTrackColor = GoldPrimary)
+                    )
+                    Text("Precedentes CSJ: ${precedente.toInt()}%", style = MaterialTheme.typography.labelLarge, color = lexiaColors.textPrimary)
+                    Slider(
+                        value = precedente.toFloat(),
+                        onValueChange = { precedente = it.toDouble() },
+                        valueRange = 0f..100f,
+                        colors = SliderDefaults.colors(thumbColor = GoldPrimary, activeTrackColor = GoldPrimary)
+                    )
+                }
+            }
         }
         item {
-            Text("Prueba Documental: ${prueba.toInt()}%")
-            Slider(value = prueba.toFloat(), onValueChange = { prueba = it.toDouble() }, valueRange = 0f..100f)
-        }
-        item {
-            Text("Precedentes CSJ: ${precedente.toInt()}%")
-            Slider(value = precedente.toFloat(), onValueChange = { precedente = it.toDouble() }, valueRange = 0f..100f)
-        }
-        item {
-            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Probabilidad Estimada: ${pred.prob}%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("Rango probable: ${pred.desde}% al ${pred.hasta}%")
-                    HorizontalDivider()
-                    Text(pred.lectura, style = MaterialTheme.typography.bodyMedium)
+            LexiaCorporateCard(highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("PROBABILIDAD ESTIMADA", style = MaterialTheme.typography.labelSmall, color = GoldLight)
+                    Text(
+                        "Probabilidad Estimada: ${pred.prob}%",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = DarkCreamText
+                    )
+                    Text(
+                        "Rango probable: ${pred.desde}% al ${pred.hasta}%",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = GoldLight
+                    )
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.16f))
+                    Text(pred.lectura, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD4CCBA))
                 }
             }
         }
@@ -292,8 +557,11 @@ fun PrediccionCalculatorTab() {
 
 @Composable
 fun AnonimizadorTab() {
-    var textoInput by remember { mutableStateOf("Juan Pérez con C.I. 1.234.567 y RUC 80012345-6, domiciliado en Asunción, envió un correo a contacto@empresa.com.py contratando a ACME S.A.") }
+    var textoInput by remember {
+        mutableStateOf("Juan Pérez con C.I. 1.234.567 y RUC 80012345-6, domiciliado en Asunción, envió un correo a contacto@empresa.com.py contratando a ACME S.A.")
+    }
     val textoAnon = remember(textoInput) { LexiaCalc.anonimizar(textoInput) }
+    val lexiaColors = LocalLexiaColors.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -301,23 +569,32 @@ fun AnonimizadorTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Anonimizador Local (Ley N° 7593/2025)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Protección de datos personales y secreto profesional directamente en dispositivo.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item {
-            OutlinedTextField(
-                value = textoInput,
-                onValueChange = { textoInput = it },
-                label = { Text("Texto con datos sensibles") },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 4
+            LexiaSectionBanner(
+                slot = LexiaPhotoSlot.SEDE_RECEPCION,
+                eyebrow = "Ley N° 7593/2025 · Protección de Datos",
+                title = "Anonimizador Local",
+                subtitle = "Protección de datos personales y secreto profesional directamente en dispositivo."
             )
         }
         item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Texto Anonimizado", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(textoAnon, style = MaterialTheme.typography.bodyMedium)
+            LexiaCorporateCard {
+                OutlinedTextField(
+                    value = textoInput,
+                    onValueChange = { textoInput = it },
+                    label = { Text("Texto con datos sensibles") },
+                    shape = RoundedCornerShape(11.dp),
+                    colors = lexiaFieldColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 4
+                )
+            }
+        }
+        item {
+            LexiaCorporateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LexiaEyebrow("Resultado protegido")
+                    Text("Texto Anonimizado", style = MaterialTheme.typography.titleMedium, color = lexiaColors.textPrimary)
+                    Text(textoAnon, style = MaterialTheme.typography.bodyMedium, color = lexiaColors.textMuted)
                 }
             }
         }
